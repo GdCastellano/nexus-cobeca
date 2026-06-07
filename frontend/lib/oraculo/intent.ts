@@ -38,6 +38,9 @@ const POLITICA_KEYS = [
   "protocolo", "cadena de frio", "cadena de frío", "norma", "manual", "beneficio",
   "turno", "politica", "política", "requisito", "medicament", "controlad",
   "cumplimiento", "como ", "cómo", "procedimiento", "reglamento", "seguro", "hcm",
+  // Nómina / RRHH como política (sin marcador personal -> consulta general de norma)
+  "pago", "quincena", "nómina", "nomina", "bono", "vacacion", "permiso",
+  "credencial", "descanso", "horario", "constancia", "reembolso", "beneficios",
 ];
 
 function normaliza(s: string): string {

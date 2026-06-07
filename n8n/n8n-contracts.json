@@ -1,0 +1,67 @@
+{
+  "$comment": "Contratos de integración entre Nexus (frontend Next.js) y n8n. Hoy los endpoints /api/n8n/* del frontend implementan estos contratos como mock; el día del evento se apunta N8N_WEBHOOK_BASE a la instancia real de n8n y los mismos payloads viajan sin cambios.",
+  "version": "1.0.0",
+  "auth": {
+    "header": "x-nexus-signature",
+    "tipo": "HMAC-SHA256 (placeholder en MVP)",
+    "nota": "El día del evento validar la firma con crypto.timingSafeEqual antes de cualquier mutación."
+  },
+  "webhooks": [
+    {
+      "nombre": "oraculo-consulta",
+      "direccion": "inbound (canal externo -> Nexus)",
+      "metodo": "POST",
+      "ruta_mock": "/api/n8n/consulta",
+      "descripcion": "Recibe una consulta de un canal externo (Gmail, redes, formulario) y la resuelve con el router híbrido, registrando el caso.",
+      "request": {
+        "canal_origen": "Gmail | Redes Sociales | Web Chat | Farmacia Física",
+        "empleado": { "id": 12, "nombre": "Ana González", "correo": "agonzalez12@cobeca.com", "sede": "Farmacia SAAS", "sucursal": "Farmacia SAAS Chacao" },
+        "pregunta_completa": "¿Cuándo cae el pago de la quincena?",
+        "timestamp": "2026-06-07T14:30:00Z"
+      },
+      "response": {
+        "casoId": "uuid",
+        "topico_principal": "Nómina",
+        "analisis_sentimiento": "Neutro",
+        "causas_raiz": ["nómina"],
+        "respuesta_ia": "string",
+        "fuente_manual_citada": "Política de Nómina — Fechas de Pago",
+        "ruta": "SQL | RAG | General"
+      }
+    },
+    {
+      "nombre": "accion-caso",
+      "direccion": "outbound (Nexus -> n8n)",
+      "metodo": "POST",
+      "ruta_mock": "/api/n8n/accion",
+      "descripcion": "Despacha una acción del operador hacia los sistemas internos (ticketing, notificación a supervisor) y actualiza el estado del caso.",
+      "request": {
+        "caso_id": "uuid",
+        "tipo_accion": "Crear Ticket | Notificar Supervisor de Sucursal | Aprobar y Archivar",
+        "responsable": "Gerencia RRHH",
+        "payload": { "respuesta_final": "string", "topico": "Turnos" }
+      },
+      "response": {
+        "resultado": "Confirmado",
+        "ticket_id": "TCK-123456",
+        "nuevo_estado": "En Seguimiento | Resuelto"
+      }
+    },
+    {
+      "nombre": "encuesta-cierre",
+      "direccion": "outbound (Nexus -> n8n -> email)",
+      "metodo": "POST",
+      "ruta_mock": "/api/n8n/encuesta",
+      "descripcion": "Al cerrar/archivar un caso, dispara la micro-encuesta de satisfacción (CSAT) por correo al colaborador.",
+      "request": {
+        "caso_id": "uuid",
+        "empleado_correo": "agonzalez12@cobeca.com",
+        "plantilla": "csat"
+      },
+      "response": {
+        "enviado": true,
+        "canal": "Gmail"
+      }
+    }
+  ]
+}

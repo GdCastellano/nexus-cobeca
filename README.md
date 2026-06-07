@@ -37,7 +37,7 @@ Nexus tiene dos frentes:
 | Frontend | http://localhost:3000 |
 | Supabase API | http://127.0.0.1:54321 |
 | Supabase Studio | http://127.0.0.1:54323 |
-| Analytics (FastAPI) | http://127.0.0.1:8000 |
+| Analytics (FastAPI) | http://127.0.0.1:8008 |
 | n8n | http://localhost:5678 |
 
 ## Cómo levantar (local)
@@ -52,7 +52,7 @@ cd database && npx supabase start
 # 2. Motor analítico
 cd ../backend-analytics
 python -m venv .venv && .venv\Scripts\pip install -r requirements.txt
-.venv\Scripts\uvicorn app.main:app --port 8000
+.venv\Scripts\uvicorn app.main:app --port 8008
 
 # 3. Frontend
 cd ../frontend && npm install && npm run dev   # http://localhost:3000

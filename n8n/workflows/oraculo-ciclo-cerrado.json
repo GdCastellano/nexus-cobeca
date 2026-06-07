@@ -1,0 +1,87 @@
+{
+  "name": "Nexus — Oráculo Ciclo Cerrado",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "oraculo-consulta",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-consulta",
+      "name": "Webhook Consulta",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:3000/api/n8n/consulta",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "id": "http-resolver",
+      "name": "Resolver con Nexus (router híbrido)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "responder",
+      "name": "Responder al canal",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [800, 300]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "encuesta-cierre",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-encuesta",
+      "name": "Webhook Cierre",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 520]
+    },
+    {
+      "parameters": {
+        "fromEmail": "rrhh@cobeca.com",
+        "toEmail": "={{ $json.body.empleado_correo }}",
+        "subject": "¿Cómo resolvimos tu consulta? (1 minuto)",
+        "emailFormat": "text",
+        "text": "Hola, queremos saber tu nivel de satisfacción con la atención del Oráculo de COBECA. Responde del 1 al 5. ¡Gracias!"
+      },
+      "id": "email-encuesta",
+      "name": "Enviar micro-encuesta CSAT",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [520, 520]
+    }
+  ],
+  "connections": {
+    "Webhook Consulta": {
+      "main": [[{ "node": "Resolver con Nexus (router híbrido)", "type": "main", "index": 0 }]]
+    },
+    "Resolver con Nexus (router híbrido)": {
+      "main": [[{ "node": "Responder al canal", "type": "main", "index": 0 }]]
+    },
+    "Webhook Cierre": {
+      "main": [[{ "node": "Enviar micro-encuesta CSAT", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false,
+  "pinData": {},
+  "meta": { "templateId": "nexus-cobeca-oraculo" }
+}
