@@ -1,13 +1,35 @@
 # 🧠 Nexus · COBECA — El Cerebro Organizacional
 
-> Plataforma de inteligencia organizacional de **ciclo cerrado** para el grupo **COBECA** y su red de **Farmacias SAAS**. Resuelve el **Reto 3** del hackatón: centralizar el poder de los datos.
+> Plataforma de **inteligencia organizacional de ciclo cerrado** para el grupo **COBECA** y su red de **Farmacias SAAS**. Resuelve el **Reto 3** del hackatón: *centralizar el poder de los datos*.
 
-Nexus tiene dos frentes:
+![Landing](docs/screenshots/landing.png)
 
-- **Oráculo 24/7** — chat conversacional para el empleado (móvil-first) con **enrutamiento híbrido**: las consultas de *normativa* se resuelven por **RAG** sobre los manuales de COBECA; las consultas de *dato personal* ("¿cuántos días de vacaciones tengo?") se extraen por **SQL exacto** (anti-alucinación).
-- **Inteligencia ejecutiva** — panel estratégico con métricas **predictivas** (riesgo de fuga de talento vía RandomForest) y de **cumplimiento sanitario**, más el ciclo cerrado consulta → diagnóstico → acción → micro-encuesta → recomendación.
+Nexus opera en dos frentes:
 
-## Arquitectura
+- **Oráculo 24/7** — un chat conversacional (móvil-first) para cada colaborador, con **enrutamiento híbrido**: las preguntas de *normativa* se responden por **RAG** sobre los manuales de COBECA; las de *dato personal* ("¿cuántos días de vacaciones tengo?") se extraen por **consulta SQL exacta** (cero alucinación).
+- **Inteligencia ejecutiva** — un panel que convierte cada interacción en **métricas predictivas** de retención de talento (modelo de churn) y cumplimiento sanitario, cerrando el ciclo: *consulta → diagnóstico IA → acción → micro-encuesta → recomendación*.
+
+---
+
+## ✨ Qué lo hace diferente
+
+| | |
+|---|---|
+| **Router Agent híbrido** | La IA decide entre **RAG** (políticas) y **SQL exacto** (datos). No inventa cifras. |
+| **Músculo de datos real** | Pandas + scikit-learn (**RandomForest, ~0.80 accuracy**) calculando riesgo de fuga, con notebook de análisis incluido. |
+| **Ciclo cerrado** | De la consulta del empleado a la recomendación de mejora para la sucursal — todo trazado. |
+| **Diseño "Editorial Pharma"** | Modo oscuro cálido, tipografía editorial (Fraunces), cero estética genérica. |
+| **Listo para producción** | LLM real (Gemini) con fallback; Supabase local → cloud; contratos n8n — sin reescritura. |
+
+## 📸 Vistas
+
+| Dashboard ejecutivo | Centro de Comando | Oráculo |
+|---|---|---|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Comando](docs/screenshots/comando.png) | ![Oráculo](docs/screenshots/oraculo.png) |
+
+---
+
+## 🏗️ Arquitectura
 
 ```
             ┌──────────────────────────────────────────────┐
@@ -30,48 +52,95 @@ Nexus tiene dos frentes:
 | Frontend | `frontend/` | Next.js 16 + Tailwind v4 + shadcn/ui + Recharts |
 | Orquestación | `n8n/` | n8n (Docker) + contratos JSON |
 
-## Puertos
+## 🔌 Puertos
 
 | Servicio | URL |
 |----------|-----|
 | Frontend | http://localhost:3000 |
-| Supabase API | http://127.0.0.1:54321 |
-| Supabase Studio | http://127.0.0.1:54323 |
+| Supabase API | http://127.0.0.1:55321 |
+| Supabase Studio | http://127.0.0.1:55323 |
 | Analytics (FastAPI) | http://127.0.0.1:8008 |
 | n8n | http://localhost:5678 |
 
-## Cómo levantar (local)
+> Nexus usa el rango de puertos **553xx** (no el default de Supabase) y **8008** para analytics, para convivir con otros servicios locales.
 
-Requisitos: Docker, Node 20+, Python 3.12+.
+---
+
+## 🚀 Cómo correrlo (local)
+
+**Requisitos:** Docker Desktop (corriendo), Node 20+, Python 3.12+ (funciona con 3.14).
 
 ```bash
-# 1. Base de datos (descarga imágenes la primera vez)
-cd database && npx supabase start
-#    -> copia anon key + service_role key al frontend/.env.local
-
-# 2. Motor analítico
-cd ../backend-analytics
-python -m venv .venv && .venv\Scripts\pip install -r requirements.txt
-.venv\Scripts\uvicorn app.main:app --port 8008
-
-# 3. Frontend
-cd ../frontend && npm install && npm run dev   # http://localhost:3000
-
-# 4. (opcional) n8n
-docker compose up n8n
+# 1) Base de datos — levanta Supabase local y aplica migraciones + seed
+cd database
+npx supabase start -x storage-api,imgproxy,realtime,edge-runtime,logflare,vector,supavisor
+npx supabase db reset        # aplica migraciones + seed (50 empleados, 40 casos)
+#  -> copia la 'publishable key' y 'secret key' que imprime el start
 ```
 
-## Enchufe el día del evento
+Crea `frontend/.env.local` (usa `.env.example` como plantilla) con las keys que imprimió Supabase:
 
-Todo corre en local sin credenciales. Para pasar a producción:
+```env
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:55321
+NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...
+SUPABASE_SERVICE_ROLE_KEY=sb_secret_...
+ANALYTICS_URL=http://127.0.0.1:8008
+GEMINI_API_KEY=            # vacío = fallback determinista (la demo funciona sin key)
+GEMINI_MODEL=gemini-2.0-flash
+N8N_WEBHOOK_BASE=          # vacío = endpoints mock internos
+```
 
-1. **Gemini real:** poner `GEMINI_API_KEY` en `frontend/.env.local` (el Oráculo deja el fallback y usa el LLM).
-2. **Supabase cloud:** `cd database && npx supabase link --project-ref <ref> && npx supabase db push`.
-3. **n8n real:** definir `N8N_WEBHOOK_BASE`; los route handlers reenvían a n8n en vez de mockear.
+```bash
+# 2) Motor analítico (Python)
+cd ../backend-analytics
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt          # Windows  (Unix: .venv/bin/pip)
+.venv\Scripts\uvicorn app.main:app --port 8008
 
-## Entregables
+# 3) Frontend
+cd ../frontend
+npm install
+npm run dev                                             # http://localhost:3000
 
-- Código del monorepo (`.zip`).
-- `backend-analytics/notebook/analisis_churn.ipynb` — análisis de datos riguroso.
+# 4) (opcional) n8n
+docker compose up -d n8n                                # http://localhost:5678
+```
+
+> **n8n:** el contenedor corre y los **contratos ya funcionan** end-to-end vía los endpoints `/api/n8n/*` del frontend (mock local que cumple el contrato exacto). El archivo `n8n/workflows/oraculo-ciclo-cerrado.json` es una **plantilla** para importar desde la UI de n8n el día del evento; los payloads exactos están en `n8n/n8n-contracts.json`.
+
+## ✅ Tests
+
+```bash
+cd backend-analytics && .venv\Scripts\python -m pytest    # 7 tests (features, modelo, API)
+cd frontend && npm test                                   # vitest (router de intención)
+cd frontend && npm run build                              # build de producción
+```
+
+## 📁 Estructura
+
+```
+nexus-cobeca/
+├── database/            # Supabase: migraciones, vistas, seed (+ generador)
+├── backend-analytics/   # FastAPI + churn model + notebook analisis_churn.ipynb
+├── frontend/            # Next.js (App Router) — 5 pantallas + API routes
+├── n8n/                 # contratos JSON + workflow starter + docker-compose
+├── docs/                # spec, plan, pitch, screenshots
+└── docker-compose.yml
+```
+
+## 📦 Entregables
+
+- Código del monorepo.
+- `backend-analytics/notebook/analisis_churn.ipynb` — análisis de datos (EDA + modelo).
 - `n8n/n8n-contracts.json` + workflow.
 - `docs/pitch.md` — Problema / Solución / Funcionamiento / Impacto.
+
+## 🔐 Nota de seguridad (alcance MVP)
+
+El MVP corre en local con **sesión simulada** (sin autenticación), por diseño. Los endpoints `/api/n8n/*` son mocks locales. Para producción: Supabase Auth + verificación de scope por caso + validación HMAC (`x-nexus-signature`) en los webhooks — documentado en `n8n/n8n-contracts.json` y `docs/pitch.md`.
+
+## 🛠️ Enchufe el día del evento (sin reescritura)
+
+1. `GEMINI_API_KEY` → Oráculo con LLM real.
+2. `cd database && npx supabase link --project-ref <ref> && npx supabase db push` → Supabase cloud.
+3. `N8N_WEBHOOK_BASE` → n8n real (los route handlers reenvían en vez de mockear).
