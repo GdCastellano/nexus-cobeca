@@ -106,7 +106,16 @@ npm run dev                                             # http://localhost:3000
 docker compose up -d n8n                                # http://localhost:5678
 ```
 
-> **n8n:** el contenedor corre y los **contratos ya funcionan** end-to-end vía los endpoints `/api/n8n/*` del frontend (mock local que cumple el contrato exacto). El archivo `n8n/workflows/oraculo-ciclo-cerrado.json` es una **plantilla** para importar desde la UI de n8n el día del evento; los payloads exactos están en `n8n/n8n-contracts.json`.
+### Workflow de n8n (ciclo cerrado completo)
+
+`n8n/workflows/oraculo-ciclo-cerrado.json` orquesta **4 flujos** (verificado: importa sin errores con `n8n import:workflow`):
+
+1. **Intake del Oráculo** — webhook multicanal → resuelve con el Router Híbrido de Nexus → **escala automáticamente** los casos con sentimiento negativo a un supervisor.
+2. **Acciones del operador** — webhook → registra en Nexus → **Switch** por tipo de acción (Crear Ticket / Notificar Supervisor / Aprobar y Archivar → dispara encuesta).
+3. **Cierre → micro-encuesta CSAT** — webhook → registra el envío (+ nodo Email SMTP desactivado, listo para conectar credenciales).
+4. **Sincronización predictiva** — Schedule Trigger (cada 6h) → `POST /api/sync-riesgo`: recalcula el riesgo de fuga de toda la plantilla con el modelo Python y lo persiste (loop **ML → BD**), alimentando el dashboard con métricas reales.
+
+Importar: en la UI de n8n (http://localhost:5678) → *Import from File* → `n8n/workflows/oraculo-ciclo-cerrado.json`. Los payloads exactos de cada webhook están en `n8n/n8n-contracts.json`. Define `NEXUS_FRONTEND_URL` (ya configurado en `docker-compose.yml`) para que n8n alcance al frontend.
 
 ## ✅ Tests
 

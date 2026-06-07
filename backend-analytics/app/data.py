@@ -42,7 +42,7 @@ def make_dataset(n: int = 1200, seed: int = 42) -> pd.DataFrame:
         + 0.6 * feats.es_farmacia_saas
         + 0.8 * feats.vacaciones_bajas
         + 0.6 * feats.credenciales_vencidas
-        + 1.5
+        - 0.6  # intercepto: tasa base de fuga realista (~30%), no inflada
     )
     prob = 1 / (1 + np.exp(-logit))
     # Solo agregamos las features "engineered" que no existen ya en df como

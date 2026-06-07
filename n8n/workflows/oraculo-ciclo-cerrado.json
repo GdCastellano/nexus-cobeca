@@ -1,58 +1,200 @@
 {
-  "name": "Nexus — Oráculo Ciclo Cerrado",
+  "id": "nexuscicloce0001",
+  "name": "Nexus — Ciclo Cerrado COBECA",
   "nodes": [
     {
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "oraculo-consulta",
-        "responseMode": "responseNode",
-        "options": {}
-      },
-      "id": "webhook-consulta",
-      "name": "Webhook Consulta",
+      "parameters": { "content": "## 1 · Intake del Oráculo (multicanal)\nRecibe consultas de cualquier canal (Gmail, web, redes, farmacia), las resuelve con el Router Híbrido de Nexus (RAG/SQL) y **escala automáticamente** los casos con sentimiento negativo.", "height": 360, "width": 520, "color": 4 },
+      "id": "note-intake",
+      "name": "Nota Intake",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-40, -40]
+    },
+    {
+      "parameters": { "httpMethod": "POST", "path": "oraculo-consulta", "responseMode": "responseNode", "options": {} },
+      "id": "wh-consulta",
+      "name": "Consulta entrante",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [240, 300]
+      "position": [40, 80],
+      "webhookId": "oraculo-consulta"
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "=http://host.docker.internal:3000/api/n8n/consulta",
+        "url": "={{ $env.NEXUS_FRONTEND_URL || 'http://host.docker.internal:3000' }}/api/n8n/consulta",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($json.body) }}",
         "options": {}
       },
       "id": "http-resolver",
-      "name": "Resolver con Nexus (router híbrido)",
+      "name": "Resolver Router Hibrido",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [520, 300]
+      "position": [260, 80]
     },
     {
       "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify($json) }}",
+        "conditions": {
+          "options": { "caseSensitive": true, "typeValidation": "loose", "version": 2 },
+          "conditions": [
+            { "leftValue": "={{ $json.analisis_sentimiento }}", "rightValue": "Negativo", "operator": { "type": "string", "operation": "equals" } }
+          ],
+          "combinator": "and"
+        },
         "options": {}
       },
-      "id": "responder",
+      "id": "if-sentimiento",
+      "name": "Sentimiento negativo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [480, 80]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.NEXUS_FRONTEND_URL || 'http://host.docker.internal:3000' }}/api/n8n/accion",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ caso_id: $json.casoId, tipo_accion: 'Notificar Supervisor de Sucursal', responsable: 'Auto-escalamiento (sentimiento negativo)' }) }}",
+        "options": {}
+      },
+      "id": "http-escalar",
+      "name": "Escalar a Supervisor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [700, -20]
+    },
+    {
+      "parameters": { "respondWith": "json", "responseBody": "={{ JSON.stringify($('Resolver Router Hibrido').item.json) }}", "options": {} },
+      "id": "respond-consulta",
       "name": "Responder al canal",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
-      "position": [800, 300]
+      "position": [940, 80]
+    },
+
+    {
+      "parameters": { "content": "## 2 · Acciones del operador\nEl Centro de Comando dispara acciones; n8n las registra en Nexus y **enruta** según el tipo (ticket, notificación, archivar→encuesta).", "height": 460, "width": 640, "color": 5 },
+      "id": "note-acciones",
+      "name": "Nota Acciones",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-40, 380]
+    },
+    {
+      "parameters": { "httpMethod": "POST", "path": "accion-caso", "responseMode": "responseNode", "options": {} },
+      "id": "wh-accion",
+      "name": "Accion del operador",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [40, 500],
+      "webhookId": "accion-caso"
     },
     {
       "parameters": {
-        "httpMethod": "POST",
-        "path": "encuesta-cierre",
-        "responseMode": "lastNode",
+        "method": "POST",
+        "url": "={{ $env.NEXUS_FRONTEND_URL || 'http://host.docker.internal:3000' }}/api/n8n/accion",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
         "options": {}
       },
-      "id": "webhook-encuesta",
-      "name": "Webhook Cierre",
+      "id": "http-registrar",
+      "name": "Registrar accion",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 500]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            { "conditions": { "options": { "caseSensitive": true, "typeValidation": "loose", "version": 2 }, "conditions": [ { "leftValue": "={{ $json.body.tipo_accion }}", "rightValue": "Crear Ticket", "operator": { "type": "string", "operation": "equals" } } ], "combinator": "and" }, "renameOutput": true, "outputKey": "Crear Ticket" },
+            { "conditions": { "options": { "caseSensitive": true, "typeValidation": "loose", "version": 2 }, "conditions": [ { "leftValue": "={{ $json.body.tipo_accion }}", "rightValue": "Notificar Supervisor de Sucursal", "operator": { "type": "string", "operation": "equals" } } ], "combinator": "and" }, "renameOutput": true, "outputKey": "Notificar" },
+            { "conditions": { "options": { "caseSensitive": true, "typeValidation": "loose", "version": 2 }, "conditions": [ { "leftValue": "={{ $json.body.tipo_accion }}", "rightValue": "Aprobar y Archivar", "operator": { "type": "string", "operation": "equals" } } ], "combinator": "and" }, "renameOutput": true, "outputKey": "Archivar" }
+          ]
+        },
+        "options": { "fallbackOutput": "extra", "renameFallbackOutput": "Otro" }
+      },
+      "id": "switch-accion",
+      "name": "Tipo de accion",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [480, 500]
+    },
+    {
+      "parameters": {},
+      "id": "noop-ticket",
+      "name": "Ticket creado",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [720, 420]
+    },
+    {
+      "parameters": {},
+      "id": "noop-notificar",
+      "name": "Supervisor notificado",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [720, 540]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.NEXUS_FRONTEND_URL || 'http://host.docker.internal:3000' }}/api/n8n/encuesta",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ caso_id: $json.body.caso_id, plantilla: 'csat' }) }}",
+        "options": {}
+      },
+      "id": "http-encuesta-archivar",
+      "name": "Disparar micro-encuesta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 660]
+    },
+    {
+      "parameters": { "respondWith": "json", "responseBody": "={{ JSON.stringify($('Registrar accion').item.json) }}", "options": {} },
+      "id": "respond-accion",
+      "name": "Responder accion",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [960, 540]
+    },
+
+    {
+      "parameters": { "content": "## 3 · Cierre → micro-encuesta CSAT\nEl nodo Email queda **desactivado**: conecta tu SMTP/Gmail el día del evento. El registro funcional va por HTTP a Nexus.", "height": 320, "width": 460, "color": 3 },
+      "id": "note-encuesta",
+      "name": "Nota Encuesta",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-40, 880]
+    },
+    {
+      "parameters": { "httpMethod": "POST", "path": "encuesta-cierre", "responseMode": "lastNode", "options": {} },
+      "id": "wh-cierre",
+      "name": "Cierre de ticket",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [240, 520]
+      "position": [40, 980],
+      "webhookId": "encuesta-cierre"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.NEXUS_FRONTEND_URL || 'http://host.docker.internal:3000' }}/api/n8n/encuesta",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "id": "http-encuesta",
+      "name": "Registrar encuesta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 960]
     },
     {
       "parameters": {
@@ -60,28 +202,85 @@
         "toEmail": "={{ $json.body.empleado_correo }}",
         "subject": "¿Cómo resolvimos tu consulta? (1 minuto)",
         "emailFormat": "text",
-        "text": "Hola, queremos saber tu nivel de satisfacción con la atención del Oráculo de COBECA. Responde del 1 al 5. ¡Gracias!"
+        "text": "Hola, queremos saber tu satisfacción con la atención del Oráculo de COBECA. Responde del 1 al 5. ¡Gracias!",
+        "options": {}
       },
-      "id": "email-encuesta",
-      "name": "Enviar micro-encuesta CSAT",
+      "id": "email-csat",
+      "name": "Enviar CSAT (SMTP)",
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2,
-      "position": [520, 520]
+      "position": [260, 1100],
+      "disabled": true
+    },
+
+    {
+      "parameters": { "content": "## 4 · Sincronización predictiva\nCada 6h recalcula el riesgo de fuga de toda la plantilla con el modelo (ML→BD) y alimenta el dashboard con métricas reales.", "height": 300, "width": 460, "color": 6 },
+      "id": "note-sync",
+      "name": "Nota Sync",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-40, 1240]
+    },
+    {
+      "parameters": { "rule": { "interval": [ { "field": "hours", "hoursInterval": 6 } ] } },
+      "id": "cron-sync",
+      "name": "Cada 6 horas",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [40, 1340]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.NEXUS_FRONTEND_URL || 'http://host.docker.internal:3000' }}/api/sync-riesgo",
+        "options": {}
+      },
+      "id": "http-sync",
+      "name": "Sync riesgo (ML to BD)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 1340]
+    },
+    {
+      "parameters": {},
+      "id": "noop-sync",
+      "name": "Metricas actualizadas",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [480, 1340]
     }
   ],
   "connections": {
-    "Webhook Consulta": {
-      "main": [[{ "node": "Resolver con Nexus (router híbrido)", "type": "main", "index": 0 }]]
-    },
-    "Resolver con Nexus (router híbrido)": {
-      "main": [[{ "node": "Responder al canal", "type": "main", "index": 0 }]]
-    },
-    "Webhook Cierre": {
-      "main": [[{ "node": "Enviar micro-encuesta CSAT", "type": "main", "index": 0 }]]
-    }
+    "Consulta entrante": { "main": [[{ "node": "Resolver Router Hibrido", "type": "main", "index": 0 }]] },
+    "Resolver Router Hibrido": { "main": [[{ "node": "Sentimiento negativo?", "type": "main", "index": 0 }]] },
+    "Sentimiento negativo?": { "main": [
+      [{ "node": "Escalar a Supervisor", "type": "main", "index": 0 }],
+      [{ "node": "Responder al canal", "type": "main", "index": 0 }]
+    ] },
+    "Escalar a Supervisor": { "main": [[{ "node": "Responder al canal", "type": "main", "index": 0 }]] },
+
+    "Accion del operador": { "main": [[{ "node": "Registrar accion", "type": "main", "index": 0 }]] },
+    "Registrar accion": { "main": [[{ "node": "Tipo de accion", "type": "main", "index": 0 }]] },
+    "Tipo de accion": { "main": [
+      [{ "node": "Ticket creado", "type": "main", "index": 0 }],
+      [{ "node": "Supervisor notificado", "type": "main", "index": 0 }],
+      [{ "node": "Disparar micro-encuesta", "type": "main", "index": 0 }],
+      [{ "node": "Responder accion", "type": "main", "index": 0 }]
+    ] },
+    "Ticket creado": { "main": [[{ "node": "Responder accion", "type": "main", "index": 0 }]] },
+    "Supervisor notificado": { "main": [[{ "node": "Responder accion", "type": "main", "index": 0 }]] },
+    "Disparar micro-encuesta": { "main": [[{ "node": "Responder accion", "type": "main", "index": 0 }]] },
+
+    "Cierre de ticket": { "main": [[
+      { "node": "Registrar encuesta", "type": "main", "index": 0 },
+      { "node": "Enviar CSAT (SMTP)", "type": "main", "index": 0 }
+    ]] },
+
+    "Cada 6 horas": { "main": [[{ "node": "Sync riesgo (ML to BD)", "type": "main", "index": 0 }]] },
+    "Sync riesgo (ML to BD)": { "main": [[{ "node": "Metricas actualizadas", "type": "main", "index": 0 }]] }
   },
   "settings": { "executionOrder": "v1" },
   "active": false,
   "pinData": {},
-  "meta": { "templateId": "nexus-cobeca-oraculo" }
+  "meta": { "templateId": "nexus-cobeca-ciclo-cerrado" }
 }

@@ -62,6 +62,20 @@
         "enviado": true,
         "canal": "Gmail"
       }
+    },
+    {
+      "nombre": "sync-riesgo",
+      "direccion": "scheduled (n8n Cron -> Nexus -> Analytics)",
+      "metodo": "POST",
+      "ruta_mock": "/api/sync-riesgo",
+      "descripcion": "Recalcula el riesgo de fuga de toda la plantilla con el modelo Python (RandomForest) y lo persiste en la BD. Cierra el loop ML -> BD: el dashboard refleja métricas predictivas reales. Lo dispara el Schedule Trigger de n8n (cada 6h).",
+      "request": {},
+      "response": {
+        "ok": true,
+        "modelo": true,
+        "total": 50,
+        "actualizados": 50
+      }
     }
   ]
 }

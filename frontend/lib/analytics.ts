@@ -36,3 +36,19 @@ export async function predictRisk(emp: RiskInput): Promise<RiskOutput | null> {
     return null;
   }
 }
+
+/** Puntúa una lista de empleados en una sola llamada. Null si el servicio falla. */
+export async function predictBatch(emps: RiskInput[]): Promise<RiskOutput[] | null> {
+  try {
+    const res = await fetch(`${BASE}/predict-batch`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(emps),
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as RiskOutput[];
+  } catch {
+    return null;
+  }
+}

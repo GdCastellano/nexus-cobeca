@@ -36,7 +36,8 @@ Documentos clave: `docs/superpowers/specs/` (diseño), `docs/superpowers/plans/`
   - Tarjetas: usar `components/panel.tsx` (`Panel`, `Eyebrow`) para coherencia editorial.
 - **Datos:** Server Components leen vía `frontend/lib/data.ts` (cliente Supabase directo, **sin auth** — sesión simulada en el MVP). Tipos en `frontend/lib/types.ts` (generados en `database.types.ts`).
 - **Oráculo:** router híbrido en `frontend/lib/oraculo/` (`intent.ts` clasifica → `rag.ts` o SQL; `gemini.ts` con fallback en `fallback.ts`). El endpoint `app/api/oraculo/route.ts` persiste cada consulta como caso.
-- **n8n:** endpoints `app/api/n8n/*` cumplen los contratos de `n8n/n8n-contracts.json`; si `N8N_WEBHOOK_BASE` está definido, reenvían a n8n real.
+- **n8n:** endpoints `app/api/n8n/*` cumplen los contratos de `n8n/n8n-contracts.json`; si `N8N_WEBHOOK_BASE` está definido, reenvían a n8n real. El workflow `n8n/workflows/oraculo-ciclo-cerrado.json` (4 flujos: intake+escalamiento, switch de acciones, encuesta, sync) importa con `n8n import:workflow`.
+- **Loop ML → BD:** `app/api/sync-riesgo` lee empleados, llama a analytics `/predict-batch` y persiste `score_fuga_predictivo`/`riesgo_fuga`. Lo dispara el Schedule de n8n (o manual). El dataset (`backend-analytics/app/data.py`) usa intercepto -0.6 para una tasa de fuga realista (~30%).
 
 ## Tests / verificación
 
