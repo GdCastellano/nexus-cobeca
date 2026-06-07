@@ -2,23 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  MessageSquareText,
-  LayoutGrid,
-  History,
-  BarChart3,
-  Menu,
-  Sparkles,
-} from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { NexusMark } from "@/components/brand";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 
 const NAV = [
-  { href: "/oraculo", label: "Oráculo", desc: "Chat 24/7", icon: MessageSquareText },
-  { href: "/comando", label: "Comando", desc: "Cola operativa", icon: LayoutGrid },
-  { href: "/historial", label: "Historial", desc: "Ciclo cerrado", icon: History },
-  { href: "/dashboard", label: "Dashboard", desc: "Inteligencia", icon: BarChart3 },
+  { n: "01", href: "/oraculo", label: "Oráculo", desc: "Chat 24/7" },
+  { n: "02", href: "/comando", label: "Comando", desc: "Cola operativa" },
+  { n: "03", href: "/historial", label: "Historial", desc: "Ciclo cerrado" },
+  { n: "04", href: "/dashboard", label: "Dashboard", desc: "Inteligencia" },
 ];
 
 const TITLES: Record<string, string> = {
@@ -30,16 +23,14 @@ const TITLES: Record<string, string> = {
 
 function Brand() {
   return (
-    <Link href="/" className="flex items-center gap-3 px-2">
-      <span className="grid size-9 place-items-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/25">
-        <Sparkles className="size-5" />
+    <Link href="/" className="flex items-center gap-3">
+      <span className="text-primary">
+        <NexusMark className="size-7" />
       </span>
-      <span className="leading-tight">
-        <span className="font-display block text-xl tracking-tight text-foreground">
-          Nexus
-        </span>
-        <span className="block text-[0.65rem] font-medium uppercase tracking-[0.22em] text-muted-foreground">
-          COBECA
+      <span className="leading-none">
+        <span className="font-display block text-xl tracking-tight text-foreground">Nexus</span>
+        <span className="mt-1 block text-[0.6rem] font-medium uppercase tracking-[0.3em] text-muted-foreground">
+          Cobeca
         </span>
       </span>
     </Link>
@@ -49,59 +40,65 @@ function Brand() {
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
-    <nav className="flex flex-col gap-1">
+    <nav className="flex flex-col">
       {NAV.map((item) => {
         const active = pathname === item.href;
-        const Icon = item.icon;
         return (
           <Link
             key={item.href}
             href={item.href}
             onClick={onNavigate}
             className={cn(
-              "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors",
-              active
-                ? "bg-accent text-foreground"
-                : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+              "group flex items-baseline gap-3 border-t border-border/70 py-4 transition-colors",
+              active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >
-            {active && (
-              <span className="absolute left-0 top-1/2 h-6 -translate-y-1/2 rounded-r-full border-l-2 border-primary" />
-            )}
-            <Icon
+            <span
               className={cn(
-                "size-[1.15rem] shrink-0",
-                active ? "text-primary" : "text-muted-foreground group-hover:text-foreground",
+                "font-mono text-[0.7rem] tabular-nums transition-colors",
+                active ? "text-primary" : "text-muted-foreground/50 group-hover:text-primary",
               )}
-            />
-            <span className="flex flex-col">
-              <span className="text-sm font-medium leading-none">{item.label}</span>
-              <span className="mt-1 text-[0.7rem] leading-none text-muted-foreground/70">
-                {item.desc}
+            >
+              {item.n}
+            </span>
+            <span className="flex-1">
+              <span className="flex items-center gap-2">
+                <span className="font-display text-lg leading-none">{item.label}</span>
+                {active && <span className="h-1.5 w-1.5 rounded-full bg-primary" />}
               </span>
+              <span className="mt-1 block text-xs text-muted-foreground/70">{item.desc}</span>
             </span>
           </Link>
         );
       })}
+      <span className="border-t border-border/70" />
     </nav>
   );
 }
 
 function SidebarInner({ onNavigate }: { onNavigate?: () => void }) {
   return (
-    <div className="flex h-full flex-col gap-8 p-4">
-      <div className="pt-2">
+    <div className="flex h-full flex-col gap-8 p-5">
+      <div className="pt-1">
         <Brand />
       </div>
       <NavLinks onNavigate={onNavigate} />
-      <div className="mt-auto rounded-2xl border bg-card/60 p-4">
-        <p className="text-[0.7rem] uppercase tracking-widest text-muted-foreground">
+      <div className="mt-auto">
+        <p className="font-mono text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground">
           Sesión
         </p>
-        <p className="mt-1 font-display text-base text-foreground">Gerencia RRHH</p>
+        <p className="mt-2 font-display text-lg leading-tight text-foreground">Gerencia RRHH</p>
         <p className="text-xs text-muted-foreground">Farmacias SAAS · Región Centro</p>
       </div>
     </div>
+  );
+}
+
+function MenuGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+      <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
+    </svg>
   );
 }
 
@@ -112,34 +109,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen">
-      {/* Sidebar desktop */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r bg-sidebar lg:block">
+      <aside className="sticky top-0 hidden h-screen w-72 shrink-0 border-r bg-sidebar lg:block">
         <SidebarInner />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Topbar */}
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur-xl lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background/70 px-4 backdrop-blur-xl lg:px-10">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger className="grid size-9 place-items-center rounded-lg border lg:hidden">
-              <Menu className="size-5" />
+              <MenuGlyph />
             </SheetTrigger>
-            <SheetContent side="left" className="w-72 border-r bg-sidebar p-0">
+            <SheetContent side="left" className="w-80 border-r bg-sidebar p-0">
               <SheetTitle className="sr-only">Navegación</SheetTitle>
               <SidebarInner onNavigate={() => setOpen(false)} />
             </SheetContent>
           </Sheet>
 
-          <h1 className="font-display text-lg tracking-tight text-foreground lg:text-xl">
-            {title}
-          </h1>
-          <span className="ml-auto hidden items-center gap-2 text-xs text-muted-foreground sm:flex">
-            <span className="size-1.5 rounded-full bg-primary animate-pulse" />
+          <h1 className="font-display text-lg tracking-tight text-foreground lg:text-xl">{title}</h1>
+          <span className="ml-auto hidden items-center gap-2 font-mono text-[0.7rem] uppercase tracking-widest text-muted-foreground sm:flex">
+            <span className="size-1.5 rounded-full bg-primary" />
             Ciclo cerrado activo
           </span>
         </header>
 
-        <main className="flex-1 px-4 py-6 lg:px-8 lg:py-8">{children}</main>
+        <main className="flex-1 px-4 py-7 lg:px-10 lg:py-10">{children}</main>
       </div>
     </div>
   );

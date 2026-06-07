@@ -1,30 +1,21 @@
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  MessageSquareText,
-  ShieldCheck,
-  TrendingDown,
-  Sparkles,
-} from "lucide-react";
+import { NexusMark } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 
 const FEATURES = [
   {
     n: "01",
-    icon: MessageSquareText,
     title: "Oráculo 24/7",
-    body: "Chat conversacional para cada colaborador. Enrutamiento híbrido: RAG sobre los manuales y consulta SQL exacta para datos personales.",
+    body: "Chat para cada colaborador. Enrutamiento híbrido: RAG sobre los manuales y consulta SQL exacta para datos personales.",
   },
   {
     n: "02",
-    icon: TrendingDown,
     title: "Riesgo de fuga",
-    body: "Modelo predictivo (RandomForest) que anticipa la rotación de personal crítico antes de que afecte la operación.",
+    body: "Modelo predictivo que anticipa la rotación de personal crítico antes de que afecte la operación.",
   },
   {
     n: "03",
-    icon: ShieldCheck,
-    title: "Cumplimiento sanitario",
+    title: "Cumplimiento",
     body: "Alertas proactivas de credenciales por vencer de los farmacéuticos regentes. Cero multas por descuido.",
   },
 ];
@@ -32,95 +23,96 @@ const FEATURES = [
 export default function Landing() {
   return (
     <div className="relative min-h-screen overflow-hidden">
-      {/* halos decorativos */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-40 -top-40 size-[40rem] rounded-full bg-primary/10 blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-52 -left-40 size-[36rem] rounded-full bg-cobalt/10 blur-3xl"
-      />
+      <div aria-hidden className="pointer-events-none absolute -right-48 -top-48 size-[44rem] rounded-full bg-primary/10 blur-[120px]" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-56 -left-48 size-[40rem] rounded-full bg-cobalt/10 blur-[120px]" />
 
-      <div className="relative mx-auto flex min-h-screen max-w-6xl flex-col px-6 py-8 lg:px-10">
+      <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col px-6 lg:px-12">
         {/* top bar */}
-        <header className="flex items-center justify-between">
+        <header className="flex items-center justify-between border-b border-border/60 py-6">
           <div className="flex items-center gap-3">
-            <span className="grid size-9 place-items-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/25">
-              <Sparkles className="size-5" />
-            </span>
+            <span className="text-primary"><NexusMark className="size-7" /></span>
             <span className="font-display text-xl tracking-tight">Nexus</span>
-            <span className="hidden text-[0.65rem] font-medium uppercase tracking-[0.22em] text-muted-foreground sm:inline">
-              · COBECA
+            <span className="hidden font-mono text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground sm:inline">
+              / Cobeca
             </span>
           </div>
-          <Link
-            href="/dashboard"
-            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
+          <Link href="/dashboard" className="font-mono text-xs uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground">
             Entrar al panel →
           </Link>
         </header>
 
-        {/* hero */}
-        <main className="flex flex-1 flex-col justify-center py-16">
-          <p className="mb-6 inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1 text-xs text-muted-foreground">
-            <span className="size-1.5 rounded-full bg-primary" />
-            Reto 3 · Centralización del poder de los datos
-          </p>
-
-          <h1 className="max-w-4xl font-display text-5xl leading-[1.02] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
-            El cerebro organizacional de{" "}
-            <span className="text-primary">COBECA</span> y Farmacias SAAS.
-          </h1>
-
-          <p className="mt-7 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-            Una plataforma de ciclo cerrado: resuelve las dudas del empleado en
-            segundos y transforma cada interacción en inteligencia predictiva
-            para la directiva. De datos aislados a continuidad del negocio.
-          </p>
-
-          <div className="mt-10 flex flex-wrap items-center gap-4">
-            <Button asChild size="lg" className="h-12 rounded-xl px-6 text-base">
-              <Link href="/oraculo">
-                Abrir el Oráculo
-                <ArrowUpRight className="size-4" />
-              </Link>
-            </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="h-12 rounded-xl px-6 text-base"
-            >
-              <Link href="/dashboard">Ver inteligencia ejecutiva</Link>
-            </Button>
+        {/* hero — grid asimétrico */}
+        <main className="grid flex-1 items-center gap-12 py-16 lg:grid-cols-[1.7fr_1fr]">
+          <div>
+            <p className="mb-8 font-mono text-xs uppercase tracking-[0.25em] text-primary">
+              Reto 03 — Centralización del poder de los datos
+            </p>
+            <h1 className="font-display text-[3.4rem] leading-[0.95] tracking-tight text-foreground sm:text-7xl lg:text-[5.5rem]">
+              El cerebro
+              <br />
+              organizacional
+              <br />
+              de <span className="italic text-primary">COBECA</span>.
+            </h1>
+            <p className="mt-10 max-w-xl text-lg leading-relaxed text-muted-foreground">
+              Una plataforma de ciclo cerrado: resuelve las dudas del empleado en
+              segundos y transforma cada interacción en inteligencia predictiva
+              para la directiva.
+            </p>
+            <div className="mt-10 flex flex-wrap items-center gap-4">
+              <Button asChild size="lg" className="h-12 rounded-none px-7 text-base">
+                <Link href="/oraculo">Abrir el Oráculo →</Link>
+              </Button>
+              <Button asChild size="lg" variant="ghost" className="h-12 rounded-none px-2 text-base underline-offset-8 hover:underline">
+                <Link href="/dashboard">Ver inteligencia ejecutiva</Link>
+              </Button>
+            </div>
           </div>
+
+          {/* rail derecho: meta editorial */}
+          <aside className="hidden border-l border-border/60 pl-10 lg:block">
+            <dl className="space-y-8">
+              {[
+                ["Colaboradores", "50+", "corporativo · CEDI · farmacias 24h"],
+                ["Modelo de fuga", "~80%", "accuracy · RandomForest"],
+                ["Canales", "4", "chat · gmail · farmacia · redes"],
+              ].map(([k, v, d]) => (
+                <div key={k}>
+                  <dt className="font-mono text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground">{k}</dt>
+                  <dd className="mt-1 font-display text-4xl text-foreground">{v}</dd>
+                  <dd className="text-xs text-muted-foreground">{d}</dd>
+                </div>
+              ))}
+            </dl>
+          </aside>
         </main>
 
-        {/* features — índice editorial */}
-        <section className="grid gap-px overflow-hidden rounded-2xl border bg-border sm:grid-cols-3">
-          {FEATURES.map((f) => {
-            const Icon = f.icon;
-            return (
-              <div key={f.n} className="bg-card p-6 transition-colors hover:bg-card/60">
-                <div className="flex items-center justify-between">
-                  <Icon className="size-5 text-primary" />
-                  <span className="font-mono text-xs text-muted-foreground">{f.n}</span>
-                </div>
-                <h3 className="mt-4 font-display text-lg text-foreground">{f.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {f.body}
-                </p>
-              </div>
-            );
-          })}
+        {/* índice editorial de features */}
+        <section className="grid border-t border-border/60 sm:grid-cols-3">
+          {FEATURES.map((f, i) => (
+            <div
+              key={f.n}
+              className={cnFeature(i)}
+            >
+              <span className="font-display text-5xl text-primary/30">{f.n}</span>
+              <h3 className="mt-5 font-display text-xl text-foreground">{f.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
+            </div>
+          ))}
         </section>
 
-        <footer className="mt-8 text-center text-xs text-muted-foreground">
+        <footer className="border-t border-border/60 py-6 text-center font-mono text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground">
           Nexus · Inteligencia organizacional para COBECA — MVP Hackatón
         </footer>
       </div>
     </div>
   );
+}
+
+function cnFeature(i: number) {
+  return [
+    "py-8 sm:py-10",
+    i > 0 ? "sm:border-l sm:border-border/60 sm:pl-8" : "sm:pr-8",
+    i === 1 ? "sm:pl-8" : "",
+  ].join(" ");
 }
