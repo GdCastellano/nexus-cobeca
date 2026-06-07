@@ -153,3 +153,55 @@ El MVP corre en local con **sesión simulada** (sin autenticación), por diseño
 1. `GEMINI_API_KEY` → Oráculo con LLM real.
 2. `cd database && npx supabase link --project-ref <ref> && npx supabase db push` → Supabase cloud.
 3. `N8N_WEBHOOK_BASE` → n8n real (los route handlers reenvían en vez de mockear).
+
+---
+
+## 🧭 Estado y pendientes (para el equipo)
+
+**Funcionando (real):** BD + seed, analítica + notebook, 5 pantallas, router híbrido RAG/SQL, n8n (4 flujos), loop ML→BD (`/api/sync-riesgo`), repo.
+
+**Pendiente / aún stub**, ordenado por impacto en la rúbrica:
+
+| # | Brecha | Estado hoy | Impacto |
+|---|--------|-----------|---------|
+| 1 | **Respuesta real de la micro-encuesta** | Se despacha, pero la puntuación de cierre está sembrada (el empleado no la responde) | 🔴 Alto — es *el* cierre del ciclo |
+| 2 | **LLM real (Gemini)** | Código listo, corre en *fallback* sin API key | 🔴 Alto — "IA en vivo" en la demo |
+| 3 | **RAG vectorial (embeddings)** | Hoy keyword-match; columna `pgvector` lista pero vacía | 🟠 Medio |
+| 4 | **Despliegue en la nube** | Todo local | 🟠 Medio — demo estable + acceso móvil del jurado |
+| 5 | **Auth + roles** (empleado vs. gerencia) | Sesión simulada | 🟠 Medio — el jurado preguntará por seguridad |
+| 6 | **Conectores de canal reales** | Solo el chat web ingresa; Gmail/redes/farmacia simulados | 🟡 Medio-bajo |
+| 7 | **Deck del pitch (diapositivas)** | Existe `docs/pitch.md` (texto), no slides | 🔴 Alto — "Presentación" es 1 de 4 criterios |
+| 8 | **Guion de demo ensayado + plan B sin internet** | No ensayado | 🔴 Alto — una demo que falla hunde todo |
+| 9 | **Datos reales de COBECA** | Sintéticos | depende de los organizadores |
+| 10 | **Hardening de seguridad** | Documentado, no implementado | 🟢 Bajo para MVP |
+
+**Orden sugerido:** 7 y 8 (presentación) → 2 y 1 (IA real + cierre real) → 4 (deploy) → 3/5/6 si sobra tiempo.
+
+## ❓ Preguntas para los organizadores
+
+Al lado, *qué cambia en el sistema* según la respuesta.
+
+**Reglas del evento y demo**
+- ¿Duración del pitch/demo y es **en vivo o grabada**? → cuánto mostramos y si preparamos plan B.
+- ¿Habrá **Wi-Fi estable**? ¿Se pueden usar **API keys** (Gemini) en la demo? → activar LLM real vs. fallback offline.
+- ¿**Peso de cada criterio** de la rúbrica? → dónde invertir las últimas horas.
+- ¿Qué se entrega (zip, repo, video) y lo evalúan **antes** o solo el pitch? → pulir código vs. narrativa.
+
+**Datos e integraciones**
+- ¿Hay **muestra anonimizada** de la estructura real de empleados/casos? → ajustar esquema y modelo.
+- ¿Qué **sistemas reales** usa COBECA (RRHH, nómina, ticketing, correo)? ¿APIs? → conectores n8n reales.
+- ¿Existe **base de conocimiento/manuales** digitalizados y en qué formato? → alimenta el RAG vectorial real.
+- ¿Por qué **canales** consultan de verdad los empleados (WhatsApp, Gmail, intranet, presencial)? → prioriza el conector.
+
+**Negocio e impacto**
+- ¿Cuál es el **dolor #1** hoy: tiempo de RRHH, rotación o cumplimiento? → qué feature va al frente.
+- ¿Qué **roles son críticos** y cuál es la rotación real? → calibrar modelo y watchlist.
+- ¿Qué **regulación sanitaria** aplica y qué pasa si vence una credencial (multa, cierre)? → afinar la alerta con cifras.
+- ¿Qué **acciones reales** puede tomar un gerente? → ajustar botones del Centro de Comando.
+- ¿Qué **KPIs mira la directiva** hoy? → alinear el dashboard.
+
+**Técnicas y restricciones**
+- ¿**Stack/herramientas obligatorias o prohibidas** (n8n, Gemini, Colab…)? → cumplir y evitar "tutorial".
+- ¿**Reglas de privacidad** de datos (no salir del país, anonimización)? → local vs. cloud.
+- ¿Esperan **solución desplegada** o basta el prototipo local? → si piden URL en vivo, desplegamos.
+- ¿Habrá **Q&A técnico**? → preparar defensa de la arquitectura híbrida.
