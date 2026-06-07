@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+.pnp/
+**/__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Builds
+.next/
+out/
+dist/
+build/
+
+# Env & secrets
+.env
+.env.local
+.env*.local
+*.key
+
+# Supabase local
+**/.branches/
+**/.temp/
+supabase/.temp/
+
+# n8n local data
+n8n/data/
+n8n_data/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+
+# Notebooks checkpoints
+.ipynb_checkpoints/
