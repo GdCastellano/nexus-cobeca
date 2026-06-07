@@ -35,3 +35,7 @@ Thumbs.db
 
 # Notebooks checkpoints
 .ipynb_checkpoints/
+
+# Playwright / capturas de verificación
+.playwright-mcp/
+*.jpeg
